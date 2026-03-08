@@ -1,0 +1,25 @@
+# Transport Management System Dependencies
+# Python 3.8+ required
+
+# Core ML Libraries
+ultralytics>=8.0.0
+opencv-python>=4.8.0
+numpy>=1.24.0
+
+# OCR for reading number plates
+easyocr>=1.7.0
+pytesseract>=0.3.10
+
+# Web Framework
+flask>=3.0.0
+flask-sqlalchemy>=3.1.0
+
+# Note: sqlite3 is built into Python - no pip install needed
+
+# Utilities
+Pillow>=10.0.0
+python-dateutil>=2.8.0
+
+# Optional: For GPU support (uncomment if using CUDA)
+# torch>=2.0.0
+# torchvision>=0.15.0

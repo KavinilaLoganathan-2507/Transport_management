@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transport Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --success-color: #22c55e;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --dark-color: #1e293b;
+            --light-bg: #f8fafc;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: none;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        
+        .stat-icon.entry {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+        }
+        
+        .stat-icon.exit {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+        
+        .stat-icon.inside {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+        }
+        
+        .stat-icon.total {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+        
+        .stat-label {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        
+        .detection-zone {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            min-height: 400px;
+        }
+        
+        .upload-area {
+            border: 3px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 60px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8fafc;
+        }
+        
+        .upload-area:hover, .upload-area.dragover {
+            border-color: var(--primary-color);
+            background: #eff6ff;
+        }
+        
+        .upload-area i {
+            font-size: 48px;
+            color: #94a3b8;
+        }
+        
+        .result-image {
+            max-width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .entry-table {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .entry-table th {
+            background: var(--dark-color);
+            color: white;
+            font-weight: 600;
+            padding: 16px;
+            border: none;
+        }
+        
+        .entry-table td {
+            padding: 14px 16px;
+            vertical-align: middle;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .badge-entry {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .badge-exit {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .action-btn.primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+        
+        .action-btn.success {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+        }
+        
+        .action-btn.danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+        
+        .detection-result {
+            background: #f0fdf4;
+            border: 2px solid #22c55e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .detection-result.unknown {
+            background: #fef3c7;
+            border-color: #f59e0b;
+        }
+        
+        .plate-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            font-family: monospace;
+            letter-spacing: 2px;
+            background: #1e293b;
+            color: #fbbf24;
+            padding: 10px 20px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        
+        .live-indicator {
+            width: 12px;
+            height: 12px;
+            background: #22c55e;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+        
+        .footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 20px 0;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-bus-front me-2"></i>Transport Management
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/"><i class="bi bi-house me-1"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard"><i class="bi bi-grid me-1"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/live"><i class="bi bi-camera-video me-1"></i> Live Feed</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/buses"><i class="bi bi-list-ul me-1"></i> Buses</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container my-4">
+        <!-- Stats Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-value" id="todayEntries">0</div>
+                            <div class="stat-label">Today's Entries</div>
+                        </div>
+                        <div class="stat-icon entry">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-value" id="todayExits">0</div>
+                            <div class="stat-label">Today's Exits</div>
+                        </div>
+                        <div class="stat-icon exit">
+                            <i class="bi bi-box-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-value" id="currentlyInside">0</div>
+                            <div class="stat-label">Currently Inside</div>
+                        </div>
+                        <div class="stat-icon inside">
+                            <i class="bi bi-building"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-value" id="totalBuses">0</div>
+                            <div class="stat-label">Registered Buses</div>
+                        </div>
+                        <div class="stat-icon total">
+                            <i class="bi bi-bus-front"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detection Zone -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-7">
+                <div class="detection-zone">
+                    <h4 class="mb-4"><i class="bi bi-camera me-2"></i>Number Plate Detection</h4>
+                    
+                    <div class="upload-area" id="uploadArea">
+                        <i class="bi bi-cloud-upload mb-3"></i>
+                        <h5>Drop Image Here or Click to Upload</h5>
+                        <p class="text-muted mb-0">Supports: JPG, PNG, GIF (Max 16MB)</p>
+                        <input type="file" id="imageInput" accept="image/*" hidden>
+                    </div>
+                    
+                    <div id="processingSpinner" class="text-center my-4 d-none">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Processing...</span>
+                        </div>
+                        <p class="mt-2">Detecting number plate...</p>
+                    </div>
+                    
+                    <div id="resultArea" class="d-none">
+                        <img id="resultImage" class="result-image mt-3" alt="Detection Result">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-5">
+                <div class="detection-zone">
+                    <h4 class="mb-4"><i class="bi bi-check-circle me-2"></i>Detection Result</h4>
+                    
+                    <div id="noResult" class="text-center text-muted py-5">
+                        <i class="bi bi-search" style="font-size: 48px;"></i>
+                        <p class="mt-3">Upload an image to detect number plate</p>
+                    </div>
+                    
+                    <div id="detectionResult" class="d-none">
+                        <div class="text-center mb-4">
+                            <div class="plate-number" id="plateNumber">KA01AB1234</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <strong>Confidence:</strong>
+                            <div class="progress mt-2" style="height: 10px;">
+                                <div class="progress-bar bg-success" id="confidenceBar" style="width: 0%"></div>
+                            </div>
+                            <small class="text-muted" id="confidenceText">0%</small>
+                        </div>
+                        
+                        <div id="busInfo" class="mb-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6><i class="bi bi-bus-front me-2"></i>Bus Information</h6>
+                                    <table class="table table-sm mb-0">
+                                        <tr><td>Bus Number:</td><td id="busNumber">-</td></tr>
+                                        <tr><td>Driver:</td><td id="driverName">-</td></tr>
+                                        <tr><td>Route:</td><td id="route">-</td></tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="quick-actions">
+                            <button class="action-btn success" onclick="logEntry('ENTRY')">
+                                <i class="bi bi-box-arrow-in-right"></i> Log Entry
+                            </button>
+                            <button class="action-btn danger" onclick="logEntry('EXIT')">
+                                <i class="bi bi-box-arrow-right"></i> Log Exit
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Entries -->
+        <div class="row">
+            <div class="col-12">
+                <div class="entry-table">
+                    <div class="p-3 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Activity</h5>
+                        <a href="/dashboard" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Bus Number</th>
+                                <th>Plate Number</th>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentEntries">
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox" style="font-size: 24px;"></i>
+                                    <p class="mb-0 mt-2">No recent entries</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer text-center">
+        <div class="container">
+            <p class="mb-0">&copy; 2024 Transport Management System - College Bus Tracking</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentPlateNumber = null;
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStats();
+            loadRecentEntries();
+            setupUploadArea();
+            
+            // Refresh stats every 30 seconds
+            setInterval(loadStats, 30000);
+            setInterval(loadRecentEntries, 30000);
+        });
+        
+        function loadStats() {
+            fetch('/api/stats')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('todayEntries').textContent = data.today_entries;
+                    document.getElementById('todayExits').textContent = data.today_exits;
+                    document.getElementById('currentlyInside').textContent = data.currently_inside;
+                    document.getElementById('totalBuses').textContent = data.total_buses;
+                })
+                .catch(err => console.error('Error loading stats:', err));
+        }
+        
+        function loadRecentEntries() {
+            fetch('/api/entries?per_page=5')
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.getElementById('recentEntries');
+                    
+                    if (data.entries.length === 0) {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox" style="font-size: 24px;"></i>
+                                    <p class="mb-0 mt-2">No recent entries</p>
+                                </td>
+                            </tr>
+                        `;
+                        return;
+                    }
+                    
+                    tbody.innerHTML = data.entries.map(entry => `
+                        <tr>
+                            <td><strong>${entry.bus_number}</strong></td>
+                            <td><code>${entry.plate_number}</code></td>
+                            <td>
+                                <span class="badge-${entry.entry_type.toLowerCase()}">
+                                    ${entry.entry_type}
+                                </span>
+                            </td>
+                            <td>${entry.date}</td>
+                            <td>${entry.time}</td>
+                            <td>${entry.confidence}%</td>
+                        </tr>
+                    `).join('');
+                })
+                .catch(err => console.error('Error loading entries:', err));
+        }
+        
+        function setupUploadArea() {
+            const uploadArea = document.getElementById('uploadArea');
+            const imageInput = document.getElementById('imageInput');
+            
+            uploadArea.addEventListener('click', () => imageInput.click());
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    processImage(files[0]);
+                }
+            });
+            
+            imageInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    processImage(e.target.files[0]);
+                }
+            });
+        }
+        
+        function processImage(file) {
+            const formData = new FormData();
+            formData.append('image', file);
+            
+            // Show spinner
+            document.getElementById('processingSpinner').classList.remove('d-none');
+            document.getElementById('resultArea').classList.add('d-none');
+            document.getElementById('noResult').classList.remove('d-none');
+            document.getElementById('detectionResult').classList.add('d-none');
+            
+            fetch('/api/detect?auto_log=false', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('processingSpinner').classList.add('d-none');
+                
+                if (data.success) {
+                    // Show annotated image
+                    document.getElementById('resultImage').src = data.annotated_image;
+                    document.getElementById('resultArea').classList.remove('d-none');
+                    
+                    if (data.detections.length > 0) {
+                        const det = data.detections[0];
+                        currentPlateNumber = det.plate_number;
+                        
+                        document.getElementById('noResult').classList.add('d-none');
+                        document.getElementById('detectionResult').classList.remove('d-none');
+                        
+                        document.getElementById('plateNumber').textContent = det.plate_number || 'NOT DETECTED';
+                        
+                        const confidence = Math.round(det.confidence * 100);
+                        document.getElementById('confidenceBar').style.width = confidence + '%';
+                        document.getElementById('confidenceText').textContent = confidence + '%';
+                        
+                        if (det.bus_info) {
+                            document.getElementById('busNumber').textContent = det.bus_info.bus_number;
+                            document.getElementById('driverName').textContent = det.bus_info.driver_name || '-';
+                            document.getElementById('route').textContent = det.bus_info.route || '-';
+                            document.getElementById('busInfo').classList.remove('d-none');
+                        } else {
+                            document.getElementById('busInfo').classList.add('d-none');
+                        }
+                    } else {
+                        alert('No number plate detected in the image');
+                    }
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(err => {
+                document.getElementById('processingSpinner').classList.add('d-none');
+                console.error('Error:', err);
+                alert('Error processing image');
+            });
+        }
+        
+        function logEntry(entryType) {
+            if (!currentPlateNumber) {
+                alert('No plate number detected');
+                return;
+            }
+            
+            fetch('/api/log_entry', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    plate_number: currentPlateNumber,
+                    entry_type: entryType
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`${entryType} logged successfully for ${currentPlateNumber}`);
+                    loadStats();
+                    loadRecentEntries();
+                } else {
+                    alert('Error logging entry');
+                }
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                alert('Error logging entry');
+            });
+        }
+    </script>
+</body>
+</html>

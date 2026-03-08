@@ -1,0 +1,19 @@
+# YOLOv8 Dataset Configuration for Number Plate Detection
+# Transport Management System - College Bus Number Plate Detection
+
+# Dataset paths (relative to this file)
+path: ./dataset
+train: train/images
+val: valid/images
+
+# Number of classes
+nc: 1
+
+# Class names
+names:
+  0: license_plate
+
+# Dataset information
+# This dataset is used to train YOLOv8 for detecting license plates on college buses
+# Images should contain buses with visible number plates
+# Labels should be in YOLO format: class_id x_center y_center width height (normalized)
